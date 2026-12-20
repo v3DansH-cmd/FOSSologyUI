@@ -65,10 +65,11 @@ const AllJobsPage = () => {
       .then((res) => {
         setShowMessage(false);
 
-        const formatted = res?.res?.map((job) => ({
-          ...job,
-          queueDate: formatDate(job.queueDate),
-        })) || [];
+        const formatted =
+          res?.res?.map((job) => ({
+            ...job,
+            queueDate: formatDate(job.queueDate),
+          })) || [];
 
         setJobsDataList(formatted);
         setPages(res.pages || 1);
@@ -95,113 +96,125 @@ const AllJobsPage = () => {
   };
 
   const handlePageChange = (_, value) => {
-    if (value >= 1) {
+    if (value >= 1 && value <= pages) {
       setJobsData({ ...jobsData, page: value });
     }
   };
 
+  const filteredJobs =
+    jobsDataList?.filter((job) =>
+      query === ""
+        ? true
+        : job?.name?.toLowerCase().includes(query.toLowerCase())
+    ) || [];
+
   return (
-    <>
-      <div className="main-container my-3 text-center">
-        {showMessage && (
+    <div className="max-w-6xl mx-auto px-6 sm:px-10 lg:px-12 py-8">
+      {showMessage && (
+        <div className="mb-6">
           <Alert
             type={message.type}
             setShow={setShowMessage}
             message={message.text}
           />
-        )}
-
-        <div className="row">
-          <div className="col-md-3 col-lg-2">
-            <h2 className="font-size-sub-heading">All Jobs</h2>
-          </div>
-          <div className="col-md-9 col-lg-10">
-            <table className="table table-striped text-primary-color font-size-medium table-responsive-sm table-bordered">
-              <thead>
-                <tr>
-                  <th colSpan="6" className="font-size-sub-heading text-center">
-                    All Recent Jobs
-                  </th>
-                </tr>
-                <tr className="font-demi">
-                  <td colSpan="6" className="p-2 m-2 text-left">
-                    <span className="mt-1">Show entries: </span>
-                    <InputContainer
-                      name="limit"
-                      type="select"
-                      onChange={handleChange}
-                      options={entriesOptions}
-                      property="entry"
-                    />
-                  </td>
-                </tr>
-                <tr>
-                  <th>
-                    <input
-                      type="search"
-                      className="form-control"
-                      placeholder="Filter Jobs"
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </th>
-                  <th />
-                </tr>
-                <tr className="font-bold text-center">
-                  <th>Job Name</th>
-                  <th>Queue Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {jobsDataList
-                  .filter((job) =>
-                    query === ""
-                      ? true
-                      : job?.name?.toLowerCase().includes(query.toLowerCase())
-                  )
-                  .map((job, idx) => (
-                    <tr key={idx} className="text-center">
-                      <td>
-                        <div className="font-demi">{job?.name}</div>
-                      </td>
-                      <td>
-                        <div className="font-demi">{job?.queueDate}</div>
-                      </td>
-                      <td>{job?.status}</td>
-                    </tr>
-                  ))}
-                <tr className="text-left">
-                  <td colSpan="6">
-                    <div className="right-pagination">
-                      Page:
-                      <div className="row">
-                        <Pagination
-                          name="page"
-                          className="col-md-6 pagination-div"
-                          count={pages}
-                          page={jobsData.page}
-                          onChange={handlePageChange}
-                        />
-                        <div className="row">
-                          Go to Page:&nbsp;
-                          <input
-                            type="number"
-                            className="pagination-textarea"
-                            onChange={(e) =>
-                              handlePageChange(e, Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
+      )}
+
+      <div className="mb-6">
+        <h2 className="text-2xl font-semibold text-gray-900">
+          All Recent Jobs
+        </h2>
       </div>
-    </>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+        <div className="flex items-center gap-2 text-sm text-gray-700">
+          <span className="font-medium whitespace-nowrap">Show entries:</span>
+          <InputContainer
+            name="limit"
+            type="select"
+            onChange={handleChange}
+            options={entriesOptions}
+            property="entry"
+          />
+        </div>
+
+        <input
+          type="search"
+          className="w-full sm:w-64 px-3.5 py-2 text-sm border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          placeholder="Filter Jobs"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-6 py-3.5 text-sm font-semibold text-gray-700 border-r border-gray-200">
+                Job Name
+              </th>
+              <th className="px-6 py-3.5 text-sm font-semibold text-gray-700 border-r border-gray-200 text-center">
+                Queue Date
+              </th>
+              <th className="px-6 py-3.5 text-sm font-semibold text-gray-700 text-center">
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {filteredJobs.length > 0 ? (
+              filteredJobs.map((job, idx) => (
+                <tr
+                  key={job?.id ?? idx}
+                  className="odd:bg-white even:bg-gray-50 hover:bg-gray-100/70 transition-colors"
+                >
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900 border-r border-gray-200">
+                    {job?.name}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-600 border-r border-gray-200 text-center">
+                    {job?.queueDate}
+                  </td>
+                  <td className="px-6 py-4 text-sm font-medium text-gray-800 text-center">
+                    {job?.status}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={3}
+                  className="px-6 py-8 text-center text-sm text-gray-500"
+                >
+                  No jobs found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-5">
+        <div className="flex items-center gap-2 text-sm text-gray-700">
+          <span>Go to Page:</span>
+          <input
+            type="number"
+            min={1}
+            max={pages}
+            className="w-20 px-2.5 py-1.5 text-sm border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            onChange={(e) => handlePageChange(e, Number(e.target.value))}
+          />
+        </div>
+
+        <Pagination
+          name="page"
+          className="pagination-div"
+          count={pages}
+          page={jobsData.page}
+          onChange={handlePageChange}
+        />
+      </div>
+    </div>
   );
 };
 
